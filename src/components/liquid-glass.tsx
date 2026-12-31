@@ -257,16 +257,26 @@ export function RefractionFilter({
 // The backdrop-filter declaration. Frost runs before the SVG filter and
 // saturation after it, both as CSS functions: Chromium computes each once and
 // hands the result along, where inside the SVG they'd be redone per tap.
-function backdropFilter(url: string | null, optics: GlassOptics, layers: GlassLayers) {
+//
+// A magnifying glass also gets a tiny blur of its own. feDisplacementMap
+// samples without interpolation, so at 1.2x zoom every fifth pixel repeats and
+// edges inside the lens come out stair-stepped. Blurring the source by a
+// fraction of a pixel first blends the repeats. (zoom - 1) * 1.25 px, capped
+// at 0.4: 0.25px at 1.2x. 0.15px still showed steps; 0.4px looked soft.
+function backdropFilter(url: string | null, optics: GlassOptics, layers: GlassLayers, zoom = 1) {
   const parts: string[] = []
-  if (layers.frost && optics.frost > 0) parts.push(`blur(${optics.frost}px)`)
+  const frost = layers.frost ? optics.frost : 0
+  const smooth = url && layers.refraction ? Math.min(0.4, Math.max(0, (zoom - 1) * 1.25)) : 0
+  // Two gaussians in a row add up as the root of the sum of squares.
+  const blur = Math.hypot(frost, smooth)
+  if (blur > 0) parts.push(`blur(${+blur.toFixed(2)}px)`)
   if (url) parts.push(url)
   if (layers.saturation && optics.saturation !== 1) parts.push(`saturate(${optics.saturation})`)
   return parts.join(' ') || 'none'
 }
 
 // Same filter as markup, for reading and pasting into the article.
-export function filterMarkup(id: string, maps: GlassMaps, optics: GlassOptics, layers: GlassLayers) {
+export function filterMarkup(id: string, maps: GlassMaps, optics: GlassOptics, layers: GlassLayers, zoom = 1) {
   const body = primitives(maps, optics, layers, (i) => `map-${i}.png`).map(
     ([tag, attrs]) =>
       `  <${tag} ${Object.entries(attrs)
@@ -274,7 +284,7 @@ export function filterMarkup(id: string, maps: GlassMaps, optics: GlassOptics, l
         .join(' ')} />`,
   )
   return [
-    `/* backdrop-filter: ${backdropFilter(`url(#${id})`, optics, layers)}; */`,
+    `/* backdrop-filter: ${backdropFilter(`url(#${id})`, optics, layers, zoom)}; */`,
     `<filter id="${id}" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">`,
     ...body,
     `</filter>`,
@@ -291,6 +301,12 @@ export function filterMarkup(id: string, maps: GlassMaps, optics: GlassOptics, l
 // and highlights together for free, which is also what Apple's lens does.
 // The children are not scaled.
 const deform = 'scale(var(--glass-sx, 1), var(--glass-sy, 1))'
+
+// Fades the glass without touching the children. Set --glass-opacity on any
+// ancestor. It has to be applied layer by layer: opacity below 1 on an
+// ancestor of the refraction layer makes it a backdrop root, and the filter
+// then sees an empty backdrop instead of the page.
+const fade = (amount = 1) => (amount === 1 ? 'var(--glass-opacity, 1)' : `calc(var(--glass-opacity, 1) * ${amount})`)
 
 const STIFFNESS = 320
 // Largest stretch, as a fraction of the size, and the speed in px/s at which
@@ -418,8 +434,8 @@ export function LiquidGlass({
 
   // Without SVG backdrop filters this is the blur fallback. No refraction.
   const backdrop = useMemo(
-    () => backdropFilter(ready ? `url(#${filterId})` : null, optics, layers),
-    [ready, filterId, optics, layers],
+    () => backdropFilter(ready ? `url(#${filterId})` : null, optics, layers, shape.zoom),
+    [ready, filterId, optics, layers, shape.zoom],
   )
 
   const radius = Math.min(shape.radius, shape.width / 2, shape.height / 2)
@@ -444,6 +460,7 @@ export function LiquidGlass({
           className="absolute"
           style={{
             inset: ready ? -maps.pad : 0,
+            opacity: fade(),
             backdropFilter: backdrop,
             WebkitBackdropFilter: backdrop,
           }}
@@ -459,6 +476,7 @@ export function LiquidGlass({
             style={{
               backdropFilter: `blur(${optics.edgeSoftness}px)`,
               WebkitBackdropFilter: `blur(${optics.edgeSoftness}px)`,
+              opacity: fade(),
               maskImage: `url(${maps.rim})`,
               maskSize: '100% 100%',
             }}
@@ -466,7 +484,7 @@ export function LiquidGlass({
         )}
 
         {/* 3. Tint. A flat fill that makes the glass read as a material, not a hole. */}
-        {layers.tint && <div className="absolute inset-0" style={{ background: surface.tint }} />}
+        {layers.tint && <div className="absolute inset-0" style={{ background: surface.tint, opacity: fade() }} />}
 
         {/* 4. Glow. A soft sheen across the bezel, strongest on the lit diagonals.
             No mix-blend-mode on this or the specular: in Chromium any blended
@@ -475,7 +493,7 @@ export function LiquidGlass({
           <div
             className="absolute inset-0"
             style={{
-              opacity: surface.glow,
+              opacity: fade(surface.glow),
               backgroundImage: `url(${maps.glow})`,
               backgroundSize: '100% 100%',
             }}
@@ -489,7 +507,7 @@ export function LiquidGlass({
           <div
             className="absolute inset-0"
             style={{
-              opacity: surface.specular,
+              opacity: fade(surface.specular),
               backgroundImage: `url(${maps.specular})`,
               backgroundSize: '100% 100%',
             }}
@@ -503,7 +521,7 @@ export function LiquidGlass({
       {layers.shadow && (
         <div
           className="pointer-events-none absolute inset-0"
-          style={{ borderRadius: radius, boxShadow: shadow, transform: deform }}
+          style={{ borderRadius: radius, boxShadow: shadow, transform: deform, opacity: fade() }}
         />
       )}
 

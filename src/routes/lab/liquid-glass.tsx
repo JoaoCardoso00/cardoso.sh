@@ -13,6 +13,8 @@ import {
   useSupportsBackdropSvg,
 } from '#/components/liquid-glass'
 import type { GlassLayers, GlassOptics, GlassSurface } from '#/components/liquid-glass'
+import { GlassTabBar } from '#/components/glass-tab-bar'
+import type { GlassTab } from '#/components/glass-tab-bar'
 import type { GlassShape, Profile } from '#/lib/liquid-glass'
 
 export const Route = createFileRoute('/lab/liquid-glass')({
@@ -111,13 +113,18 @@ function Sandbox() {
     <div className="flex min-h-dvh w-full bg-bg text-fg">
       <div className="relative min-h-dvh flex-1 overflow-hidden">
         <Scene kind={scene} animate={animate} />
-        <Draggable stretch={stretch} bounce={bounce}>
-          <LiquidGlass shape={shape} optics={optics} surface={surface} layers={layers} supported={supported} maps={maps}>
-            <div className="flex h-full items-center justify-center px-6 text-center text-[15px]/5.5 font-medium tracking-[-0.01em] text-white [text-shadow:0_1px_2px_rgba(0,0,0,.35)] select-none">
-              Drag me
-            </div>
-          </LiquidGlass>
-        </Draggable>
+        {/* The tab bar scene brings its own glass, so the draggable one steps aside. */}
+        {scene === 'tabbar' ? (
+          <TabBarScene />
+        ) : (
+          <Draggable stretch={stretch} bounce={bounce}>
+            <LiquidGlass shape={shape} optics={optics} surface={surface} layers={layers} supported={supported} maps={maps}>
+              <div className="flex h-full items-center justify-center px-6 text-center text-[15px]/5.5 font-medium tracking-[-0.01em] text-white [text-shadow:0_1px_2px_rgba(0,0,0,.35)] select-none">
+                Drag me
+              </div>
+            </LiquidGlass>
+          </Draggable>
+        )}
 
         {supported === false && (
           <p className="absolute top-4 left-4 max-w-sm rounded-md bg-black/70 px-3 py-2 text-[13px]/5 text-white backdrop-blur">
@@ -249,7 +256,7 @@ function Sandbox() {
           <Toggle label="Show filter markup" checked={showCode} onChange={setShowCode} />
           {showCode && maps && (
             <pre className="overflow-x-auto rounded border border-line/40 p-3 font-mono text-[11px]/4 text-muted">
-              {filterMarkup('liquid-glass', maps, optics, layers)}
+              {filterMarkup('liquid-glass', maps, optics, layers, shape.zoom)}
             </pre>
           )}
         </Section>
@@ -298,45 +305,93 @@ function Draggable({ stretch, bounce, children }: { stretch: number; bounce: num
 
 type SceneKind = 'mixed' | 'text' | 'grid' | 'photo' | 'tabbar'
 
-const tabs = [
-  { label: 'Atualizações', badge: null },
-  { label: 'Ligações', badge: '2' },
-  { label: 'Comunidades', badge: null },
-  { label: 'Conversas', badge: '54' },
-  { label: 'Você', badge: null },
+// Icons on a 24px grid. Outlined is a 1.8px stroke; filled adds a fill in the
+// same colour, so the filled copy fully covers the outline under the lens.
+function Icon({ filled, children }: { filled: boolean; children: React.ReactNode }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="size-7"
+      fill={filled ? 'currentColor' : 'none'}
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinejoin="round"
+      strokeLinecap="round"
+    >
+      {children}
+    </svg>
+  )
+}
+
+const glassTabs: GlassTab[] = [
+  {
+    label: 'Atualizações',
+    badge: 'dot',
+    icon: (filled) => (
+      <Icon filled={filled}>
+        <circle cx="12" cy="12" r="9" fill="none" strokeDasharray="10.5 3.6" />
+        <circle cx="12" cy="12" r="5" />
+      </Icon>
+    ),
+  },
+  {
+    label: 'Ligações',
+    badge: '2',
+    icon: (filled) => (
+      <Icon filled={filled}>
+        <path d="M21 16.4v2.8a1.9 1.9 0 0 1-2.07 1.9 18.8 18.8 0 0 1-8.2-2.92 18.5 18.5 0 0 1-5.7-5.7A18.8 18.8 0 0 1 2.1 4.24 1.9 1.9 0 0 1 3.99 2.2h2.8a1.9 1.9 0 0 1 1.9 1.63c.12.9.34 1.79.66 2.66a1.9 1.9 0 0 1-.43 2L7.72 9.7a15.2 15.2 0 0 0 5.7 5.7l1.2-1.2a1.9 1.9 0 0 1 2-.43c.87.32 1.76.54 2.66.66A1.9 1.9 0 0 1 21 16.4z" />
+      </Icon>
+    ),
+  },
+  {
+    label: 'Comunidades',
+    icon: (filled) => (
+      <Icon filled={filled}>
+        <circle cx="5" cy="11" r="2.2" />
+        <path d="M1.5 19.5a3.5 3.5 0 0 1 7 0z" />
+        <circle cx="19" cy="11" r="2.2" />
+        <path d="M15.5 19.5a3.5 3.5 0 0 1 7 0z" />
+        <circle cx="12" cy="8.5" r="3" />
+        <path d="M7.5 20a4.5 4.5 0 0 1 9 0z" />
+      </Icon>
+    ),
+  },
+  {
+    label: 'Conversas',
+    badge: '49',
+    icon: (filled) => (
+      <Icon filled={filled}>
+        <path d="M12 3.5c4.97 0 9 3.36 9 7.5s-4.03 7.5-9 7.5c-1.1 0-2.15-.16-3.12-.46L4 19.5l1.3-3.9C3.87 14.3 3 12.72 3 11c0-4.14 4.03-7.5 9-7.5z" />
+      </Icon>
+    ),
+  },
+  {
+    label: 'Você',
+    badge: 'dot',
+    // A photo doesn't fill, so the lens gets a ring instead.
+    icon: (filled) => (
+      <span
+        className={`block size-7 rounded-full bg-[radial-gradient(circle_at_50%_35%,#f2c9a0_0_28%,transparent_29%),radial-gradient(circle_at_50%_105%,#3a6ea5_0_45%,transparent_46%),linear-gradient(#9cc3e6,#d9e6c3)] ${filled ? 'ring-2 ring-white' : ''}`}
+      />
+    ),
+  },
 ]
+
+function TabBarScene() {
+  const [selected, setSelected] = useState(3)
+  return (
+    <div className="absolute top-1/2 left-1/2 -translate-1/2">
+      <GlassTabBar tabs={glassTabs} width={366} selected={selected} onSelect={setSelected} />
+    </div>
+  )
+}
 
 // Backdrops with hard edges and fine detail, where refraction is easy to read.
 function Scene({ kind, animate }: { kind: SceneKind; animate: boolean }) {
   const drift = animate ? 'animate-[drift_14s_ease-in-out_infinite_alternate]' : ''
 
   if (kind === 'tabbar') {
-    return (
-      <div className={`absolute inset-0 bg-[#0b0b0b] ${drift}`}>
-        <style>{keyframes}</style>
-        {/* Messy chat content behind the bar, blurred the way iOS blurs it. */}
-        <div className="absolute inset-x-0 top-0 flex flex-col gap-6 p-12 text-[28px]/9 font-semibold text-white/80 blur-[6px]">
-          <p>COMUNIDADE LÉPRE</p>
-          <p className="text-white/40">Novo grupo adicionado a "LÉPRE"</p>
-          <p className="text-white/40">Você entrou usando o link de convite</p>
-        </div>
-        {/* The bar. Dark glass with white glyphs and green badges. */}
-        <div className="absolute top-1/2 left-1/2 flex h-[100px] w-[760px] -translate-1/2 items-center justify-around rounded-full bg-[#2a2a2c]/90 px-6 shadow-[0_8px_30px_rgba(0,0,0,.5)]">
-          {tabs.map((tab) => (
-            <div key={tab.label} className="relative flex flex-col items-center gap-2">
-              <div className="relative size-8 rounded-lg border-2 border-white">
-                {tab.badge && (
-                  <span className="absolute -top-2 -right-4 rounded-full bg-[#30d158] px-1.5 text-[13px]/5 font-semibold text-black">
-                    {tab.badge}
-                  </span>
-                )}
-              </div>
-              <span className="text-[15px]/5 font-medium text-white">{tab.label}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-    )
+    return <div className="absolute inset-0 bg-black" />
   }
 
   if (kind === 'text') {
