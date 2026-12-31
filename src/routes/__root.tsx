@@ -1,5 +1,6 @@
 import { HeadContent, Scripts, createRootRoute, useParams } from '@tanstack/react-router'
 import { copy, toLocale } from '#/lib/i18n'
+import { LINKS } from '#/lib/mode'
 
 import appCss from '../styles.css?url'
 
@@ -12,9 +13,10 @@ import instrumentSerif from '@fontsource/instrument-serif/files/instrument-serif
 
 const fontFiles = [geist, geistMono, instrumentSerif]
 
-// Runs before first paint so neither the theme nor the favicon flashes.
-// The favicon link sits above this script so getElementById can find it.
-const bootScript = `(function(){try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}document.documentElement.dataset.theme=t;var l=document.getElementById('favicon');if(l)l.setAttribute('href','/favicon-'+t+'.svg')}catch(e){}})()`
+// Runs before first paint so neither the theme nor the mode flashes.
+// The mode comes from the address (`/about` or `/river`), then the last choice,
+// then the river, unless the visitor asked for less motion.
+const bootScript = `(function(){try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}document.documentElement.dataset.theme=t;var m=${JSON.stringify(LINKS)}[location.pathname.split('/').filter(Boolean).pop()]||localStorage.getItem('mode');if(m!=='river'&&m!=='plain'){m=matchMedia('(prefers-reduced-motion: reduce)').matches?'plain':'river'}document.documentElement.dataset.mode=m}catch(e){}})()`
 
 export const Route = createRootRoute({
   head: () => ({
@@ -49,8 +51,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
             href={href}
           />
         ))}
-        {/* Defaults to the dark-theme mark, which is also the no-JS result. */}
-        <link id="favicon" rel="icon" type="image/svg+xml" href="/favicon-dark.svg" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         {/* Safari ignores SVG favicons and takes this instead. */}
         <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

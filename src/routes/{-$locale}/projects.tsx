@@ -18,8 +18,8 @@ function Projects() {
   const fontsReady = useFontsReady()
 
   return (
-    <div className="flex w-full flex-col gap-16 p-6 sm:p-12">
-      <Header locale={locale} subtitle={t.projects} />
+    <div className="mx-auto flex w-full max-w-310 flex-col gap-16 px-6 py-8 sm:gap-24 sm:px-10 sm:py-12">
+      <Header locale={locale} title={t.projects} />
 
       <motion.main variants={page} initial="hidden" animate={fontsReady ? 'visible' : 'hidden'}>
         {projects.length > 0 ? (

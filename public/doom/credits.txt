@@ -1,0 +1,19 @@
+DOOM, by id Software, 1993.
+
+doom.wasm in this folder is version 0.1.0 of doom.wasm by Jacob Enget, unchanged.
+It is the original DOOM engine, built on doomgeneric, as one WebAssembly module.
+
+  Source code   https://github.com/jacobenget/doom.wasm/tree/v0.1.0
+  This build    https://github.com/jacobenget/doom.wasm/releases/tag/v0.1.0
+  License       GNU General Public License, version 2 (see /doom/license.txt)
+
+The module contains DOOM1.WAD, the shareware episode of DOOM 1.9, unmodified.
+It is copyright id Software. John Carmack, 23 October 1999: "The DOOM shareware
+wad is freely distributable."
+
+  Size          4196020 bytes
+  MD5           f0cefca49926d00903cf57551d901abe
+
+DOOM is a trademark of id Software. This page is not connected to id Software.
+The rest of this website is separate from the module. It only passes it keys and
+reads its picture.

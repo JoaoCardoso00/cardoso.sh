@@ -17,6 +17,9 @@
   --color-accent: #ff3b1f;
 
   --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+
+  --animate-surface: surface 0.7s ease both;
+  --animate-sink: sink 1.7s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 
 :root,
@@ -53,6 +56,38 @@ body {
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* The home page holds the river and the plain page. The root element's
+   `data-mode` shows one of them, and without JavaScript that is the plain one. */
+:root:not([data-mode="river"]) .river-only,
+[data-mode="river"] .plain-only,
+:root:not([data-mode]) .needs-js {
+  display: none;
+}
+
+/* While the water changes color, the text on it waits for its turn. */
+[data-turning] [data-quiet],
+[data-turning] [data-quiet] * {
+  transition: 150ms linear var(--water, 0ms);
+  transition-property: color, background-color, border-color, text-decoration-color;
+}
+
+@keyframes surface {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The arrow under "Scroll to swim" sinks along its own direction. */
+@keyframes sink {
+  0%,
+  100% {
+    transform: translateY(-2px);
+  }
+  50% {
+    transform: translateY(3px);
+  }
 }
 
 ::selection {

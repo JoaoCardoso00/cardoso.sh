@@ -13,7 +13,7 @@ const metadata = {
     home: {
       title: 'Cardoso | Web design & development',
       description:
-        'I design and build interfaces for the web, with a focus on interaction and motion. Currently leading design and development at Tucupy.',
+        'I design and build interfaces for the web, with a focus on interaction and motion. Founder of Tucupy.',
     },
     projects: {
       title: 'Projects | Cardoso',
@@ -26,7 +26,7 @@ const metadata = {
     home: {
       title: 'Cardoso | Design e desenvolvimento web',
       description:
-        'Crio interfaces para a web, com foco em interação e animação. Atualmente lidero design e desenvolvimento na Tucupy.',
+        'Crio interfaces para a web, com foco em interação e animação. Founder da Tucupy.',
     },
     projects: {
       title: 'Projetos | Cardoso',
@@ -112,7 +112,7 @@ export function pageHead(page: Page, localeParam?: string) {
                   '@id': personId,
                   name: 'Cardoso',
                   url: `${SITE_URL}/`,
-                  sameAs: [social.github, social.x],
+                  sameAs: [social.github, social.instagram, social.x],
                 },
                 {
                   '@type': 'WebSite',

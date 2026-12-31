@@ -12,8 +12,11 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as Char123LocaleChar125RouteRouteImport } from './routes/{-$locale}/route'
 import { Route as LabLiquidGlassRouteImport } from './routes/lab/liquid-glass'
-import { Route as Char123LocaleChar125IndexRouteImport } from './routes/{-$locale}/index'
+import { Route as Char123LocaleChar125HomeRouteRouteImport } from './routes/{-$locale}/_home/route'
 import { Route as Char123LocaleChar125ProjectsRouteImport } from './routes/{-$locale}/projects'
+import { Route as Char123LocaleChar125HomeIndexRouteImport } from './routes/{-$locale}/_home/index'
+import { Route as Char123LocaleChar125HomeAboutRouteImport } from './routes/{-$locale}/_home/about'
+import { Route as Char123LocaleChar125HomeRiverRouteImport } from './routes/{-$locale}/_home/river'
 
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
@@ -31,10 +34,9 @@ const LabLiquidGlassRoute = LabLiquidGlassRouteImport.update({
   path: '/lab/liquid-glass',
   getParentRoute: () => rootRouteImport,
 } as any)
-const Char123LocaleChar125IndexRoute =
-  Char123LocaleChar125IndexRouteImport.update({
-    id: '/',
-    path: '/',
+const Char123LocaleChar125HomeRouteRoute =
+  Char123LocaleChar125HomeRouteRouteImport.update({
+    id: '/_home',
     getParentRoute: () => Char123LocaleChar125RouteRoute,
   } as any)
 const Char123LocaleChar125ProjectsRoute =
@@ -43,27 +45,52 @@ const Char123LocaleChar125ProjectsRoute =
     path: '/projects',
     getParentRoute: () => Char123LocaleChar125RouteRoute,
   } as any)
+const Char123LocaleChar125HomeIndexRoute =
+  Char123LocaleChar125HomeIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => Char123LocaleChar125HomeRouteRoute,
+  } as any)
+const Char123LocaleChar125HomeAboutRoute =
+  Char123LocaleChar125HomeAboutRouteImport.update({
+    id: '/about',
+    path: '/about',
+    getParentRoute: () => Char123LocaleChar125HomeRouteRoute,
+  } as any)
+const Char123LocaleChar125HomeRiverRoute =
+  Char123LocaleChar125HomeRiverRouteImport.update({
+    id: '/river',
+    path: '/river',
+    getParentRoute: () => Char123LocaleChar125HomeRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/{-$locale}': typeof Char123LocaleChar125RouteRouteWithChildren
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/lab/liquid-glass': typeof LabLiquidGlassRoute
   '/{-$locale}/projects': typeof Char123LocaleChar125ProjectsRoute
-  '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
+  '/{-$locale}/about': typeof Char123LocaleChar125HomeAboutRoute
+  '/{-$locale}/river': typeof Char123LocaleChar125HomeRiverRoute
+  '/{-$locale}/': typeof Char123LocaleChar125HomeIndexRoute
 }
 export interface FileRoutesByTo {
+  '/{-$locale}': typeof Char123LocaleChar125HomeIndexRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/lab/liquid-glass': typeof LabLiquidGlassRoute
   '/{-$locale}/projects': typeof Char123LocaleChar125ProjectsRoute
-  '/{-$locale}': typeof Char123LocaleChar125IndexRoute
+  '/{-$locale}/about': typeof Char123LocaleChar125HomeAboutRoute
+  '/{-$locale}/river': typeof Char123LocaleChar125HomeRiverRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/{-$locale}': typeof Char123LocaleChar125RouteRouteWithChildren
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/{-$locale}/_home': typeof Char123LocaleChar125HomeRouteRouteWithChildren
   '/lab/liquid-glass': typeof LabLiquidGlassRoute
   '/{-$locale}/projects': typeof Char123LocaleChar125ProjectsRoute
-  '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
+  '/{-$locale}/_home/about': typeof Char123LocaleChar125HomeAboutRoute
+  '/{-$locale}/_home/river': typeof Char123LocaleChar125HomeRiverRoute
+  '/{-$locale}/_home/': typeof Char123LocaleChar125HomeIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -72,20 +99,27 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/lab/liquid-glass'
     | '/{-$locale}/projects'
+    | '/{-$locale}/about'
+    | '/{-$locale}/river'
     | '/{-$locale}/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/{-$locale}'
     | '/sitemap.xml'
     | '/lab/liquid-glass'
     | '/{-$locale}/projects'
-    | '/{-$locale}'
+    | '/{-$locale}/about'
+    | '/{-$locale}/river'
   id:
     | '__root__'
     | '/{-$locale}'
     | '/sitemap.xml'
+    | '/{-$locale}/_home'
     | '/lab/liquid-glass'
     | '/{-$locale}/projects'
-    | '/{-$locale}/'
+    | '/{-$locale}/_home/about'
+    | '/{-$locale}/_home/river'
+    | '/{-$locale}/_home/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -117,11 +151,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LabLiquidGlassRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/{-$locale}/': {
-      id: '/{-$locale}/'
-      path: '/'
-      fullPath: '/{-$locale}/'
-      preLoaderRoute: typeof Char123LocaleChar125IndexRouteImport
+    '/{-$locale}/_home': {
+      id: '/{-$locale}/_home'
+      path: ''
+      fullPath: '/{-$locale}'
+      preLoaderRoute: typeof Char123LocaleChar125HomeRouteRouteImport
       parentRoute: typeof Char123LocaleChar125RouteRoute
     }
     '/{-$locale}/projects': {
@@ -131,18 +165,58 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123LocaleChar125ProjectsRouteImport
       parentRoute: typeof Char123LocaleChar125RouteRoute
     }
+    '/{-$locale}/_home/': {
+      id: '/{-$locale}/_home/'
+      path: '/'
+      fullPath: '/{-$locale}/'
+      preLoaderRoute: typeof Char123LocaleChar125HomeIndexRouteImport
+      parentRoute: typeof Char123LocaleChar125HomeRouteRoute
+    }
+    '/{-$locale}/_home/about': {
+      id: '/{-$locale}/_home/about'
+      path: '/about'
+      fullPath: '/{-$locale}/about'
+      preLoaderRoute: typeof Char123LocaleChar125HomeAboutRouteImport
+      parentRoute: typeof Char123LocaleChar125HomeRouteRoute
+    }
+    '/{-$locale}/_home/river': {
+      id: '/{-$locale}/_home/river'
+      path: '/river'
+      fullPath: '/{-$locale}/river'
+      preLoaderRoute: typeof Char123LocaleChar125HomeRiverRouteImport
+      parentRoute: typeof Char123LocaleChar125HomeRouteRoute
+    }
   }
 }
 
+interface Char123LocaleChar125HomeRouteRouteChildren {
+  Char123LocaleChar125HomeAboutRoute: typeof Char123LocaleChar125HomeAboutRoute
+  Char123LocaleChar125HomeRiverRoute: typeof Char123LocaleChar125HomeRiverRoute
+  Char123LocaleChar125HomeIndexRoute: typeof Char123LocaleChar125HomeIndexRoute
+}
+
+const Char123LocaleChar125HomeRouteRouteChildren: Char123LocaleChar125HomeRouteRouteChildren =
+  {
+    Char123LocaleChar125HomeAboutRoute: Char123LocaleChar125HomeAboutRoute,
+    Char123LocaleChar125HomeRiverRoute: Char123LocaleChar125HomeRiverRoute,
+    Char123LocaleChar125HomeIndexRoute: Char123LocaleChar125HomeIndexRoute,
+  }
+
+const Char123LocaleChar125HomeRouteRouteWithChildren =
+  Char123LocaleChar125HomeRouteRoute._addFileChildren(
+    Char123LocaleChar125HomeRouteRouteChildren,
+  )
+
 interface Char123LocaleChar125RouteRouteChildren {
+  Char123LocaleChar125HomeRouteRoute: typeof Char123LocaleChar125HomeRouteRouteWithChildren
   Char123LocaleChar125ProjectsRoute: typeof Char123LocaleChar125ProjectsRoute
-  Char123LocaleChar125IndexRoute: typeof Char123LocaleChar125IndexRoute
 }
 
 const Char123LocaleChar125RouteRouteChildren: Char123LocaleChar125RouteRouteChildren =
   {
+    Char123LocaleChar125HomeRouteRoute:
+      Char123LocaleChar125HomeRouteRouteWithChildren,
     Char123LocaleChar125ProjectsRoute: Char123LocaleChar125ProjectsRoute,
-    Char123LocaleChar125IndexRoute: Char123LocaleChar125IndexRoute,
   }
 
 const Char123LocaleChar125RouteRouteWithChildren =
