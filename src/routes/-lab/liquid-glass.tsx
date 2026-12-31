@@ -1,4 +1,6 @@
-import { createFileRoute } from '@tanstack/react-router'
+// Offline for now. To bring the page back, rename this folder from `-lab` to
+// `lab`, uncomment the import and the route, and drop `export` from Sandbox.
+// import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import {
@@ -17,10 +19,10 @@ import { GlassTabBar } from '#/components/glass-tab-bar'
 import type { GlassTab } from '#/components/glass-tab-bar'
 import type { GlassShape, Profile } from '#/lib/liquid-glass'
 
-export const Route = createFileRoute('/lab/liquid-glass')({
-  head: () => ({ meta: [{ title: 'Liquid glass sandbox | Cardoso' }] }),
-  component: Sandbox,
-})
+// export const Route = createFileRoute('/lab/liquid-glass')({
+//   head: () => ({ meta: [{ title: 'Liquid glass sandbox | Cardoso' }] }),
+//   component: Sandbox,
+// })
 
 const profiles: Profile[] = ['squircle', 'convex', 'concave', 'lip']
 
@@ -66,7 +68,7 @@ const layerNotes: Record<keyof GlassLayers, string> = {
   shadow: 'A soft drop shadow tied to the thickness. Lifts the glass off the content so the refraction reads as depth.',
 }
 
-function Sandbox() {
+export function Sandbox() {
   const [shape, setShape] = useState<GlassShape>(defaultShape)
   const [optics, setOptics] = useState<GlassOptics>(defaultOptics)
   const [surface, setSurface] = useState<GlassSurface>(defaultSurface)

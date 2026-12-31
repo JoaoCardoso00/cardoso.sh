@@ -11,7 +11,6 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as Char123LocaleChar125RouteRouteImport } from './routes/{-$locale}/route'
-import { Route as LabLiquidGlassRouteImport } from './routes/lab/liquid-glass'
 import { Route as Char123LocaleChar125HomeRouteRouteImport } from './routes/{-$locale}/_home/route'
 import { Route as Char123LocaleChar125ProjectsRouteImport } from './routes/{-$locale}/projects'
 import { Route as Char123LocaleChar125HomeIndexRouteImport } from './routes/{-$locale}/_home/index'
@@ -29,11 +28,6 @@ const Char123LocaleChar125RouteRoute =
     path: '/{-$locale}',
     getParentRoute: () => rootRouteImport,
   } as any)
-const LabLiquidGlassRoute = LabLiquidGlassRouteImport.update({
-  id: '/lab/liquid-glass',
-  path: '/lab/liquid-glass',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const Char123LocaleChar125HomeRouteRoute =
   Char123LocaleChar125HomeRouteRouteImport.update({
     id: '/_home',
@@ -67,7 +61,6 @@ const Char123LocaleChar125HomeRiverRoute =
 export interface FileRoutesByFullPath {
   '/{-$locale}': typeof Char123LocaleChar125RouteRouteWithChildren
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/lab/liquid-glass': typeof LabLiquidGlassRoute
   '/{-$locale}/projects': typeof Char123LocaleChar125ProjectsRoute
   '/{-$locale}/about': typeof Char123LocaleChar125HomeAboutRoute
   '/{-$locale}/river': typeof Char123LocaleChar125HomeRiverRoute
@@ -76,7 +69,6 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/{-$locale}': typeof Char123LocaleChar125HomeIndexRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/lab/liquid-glass': typeof LabLiquidGlassRoute
   '/{-$locale}/projects': typeof Char123LocaleChar125ProjectsRoute
   '/{-$locale}/about': typeof Char123LocaleChar125HomeAboutRoute
   '/{-$locale}/river': typeof Char123LocaleChar125HomeRiverRoute
@@ -86,7 +78,6 @@ export interface FileRoutesById {
   '/{-$locale}': typeof Char123LocaleChar125RouteRouteWithChildren
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/{-$locale}/_home': typeof Char123LocaleChar125HomeRouteRouteWithChildren
-  '/lab/liquid-glass': typeof LabLiquidGlassRoute
   '/{-$locale}/projects': typeof Char123LocaleChar125ProjectsRoute
   '/{-$locale}/_home/about': typeof Char123LocaleChar125HomeAboutRoute
   '/{-$locale}/_home/river': typeof Char123LocaleChar125HomeRiverRoute
@@ -97,7 +88,6 @@ export interface FileRouteTypes {
   fullPaths:
     | '/{-$locale}'
     | '/sitemap.xml'
-    | '/lab/liquid-glass'
     | '/{-$locale}/projects'
     | '/{-$locale}/about'
     | '/{-$locale}/river'
@@ -106,7 +96,6 @@ export interface FileRouteTypes {
   to:
     | '/{-$locale}'
     | '/sitemap.xml'
-    | '/lab/liquid-glass'
     | '/{-$locale}/projects'
     | '/{-$locale}/about'
     | '/{-$locale}/river'
@@ -115,7 +104,6 @@ export interface FileRouteTypes {
     | '/{-$locale}'
     | '/sitemap.xml'
     | '/{-$locale}/_home'
-    | '/lab/liquid-glass'
     | '/{-$locale}/projects'
     | '/{-$locale}/_home/about'
     | '/{-$locale}/_home/river'
@@ -125,7 +113,6 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   Char123LocaleChar125RouteRoute: typeof Char123LocaleChar125RouteRouteWithChildren
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
-  LabLiquidGlassRoute: typeof LabLiquidGlassRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -142,13 +129,6 @@ declare module '@tanstack/react-router' {
       path: '/{-$locale}'
       fullPath: '/{-$locale}'
       preLoaderRoute: typeof Char123LocaleChar125RouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/lab/liquid-glass': {
-      id: '/lab/liquid-glass'
-      path: '/lab/liquid-glass'
-      fullPath: '/lab/liquid-glass'
-      preLoaderRoute: typeof LabLiquidGlassRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/{-$locale}/_home': {
@@ -227,7 +207,6 @@ const Char123LocaleChar125RouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   Char123LocaleChar125RouteRoute: Char123LocaleChar125RouteRouteWithChildren,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
-  LabLiquidGlassRoute: LabLiquidGlassRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
